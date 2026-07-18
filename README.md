@@ -8,10 +8,10 @@ A high speed vocabulary sifter built for macOS. Paste an entire book, and it ins
 - **Anki Integration** Outputs a CSV file in the same directory as the script, this CSV can be later imported into Anki for vocab review.
 
 ## Howto Run
-1. Clone this repository or download the `vocab_app.py` script.
+1. Clone this repository or download the `.py` script.
 2. Open your Terminal, navigate to the folder, and run:
    ```bash
-   python3 vocab_app.py
+   python3 PiSiftingThroVocab.py
    ```
 ## Controls
 - `F`: Skip word / Don't add to stufy list
