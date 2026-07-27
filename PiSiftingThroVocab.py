@@ -49,6 +49,7 @@ class App:
         self.root.geometry("600x450")
         self.words, self.idx = [], 0
         self.stats = [0, 0, 0]
+        self.history = []
         self.show_answer_mode = False
         
         if platform.system() == "Darwin":
@@ -107,6 +108,7 @@ class App:
             return
         self.idx = 0
         self.stats = [0, 0, 0]
+        self.history = []
         self.init_quiz()
 
     def init_quiz(self):
@@ -130,29 +132,45 @@ class App:
         self.lbl_def_title.pack_forget()
         self.txt_def.pack_forget()
         for w in self.frame_btn.winfo_children(): w.destroy()
-        tk.Button(self.frame_btn, text="Skip / Don't Add [F]", width=16, font=("Arial", 11), command=self.mark_skip).pack(side=tk.LEFT, padx=10)
-        tk.Button(self.frame_btn, text="Add Word [J]", width=16, font=("Arial", 11), command=self.mark_add).pack(side=tk.LEFT, padx=10)
-        tk.Button(self.frame_btn, text="Quit [Q]", width=10, font=("Arial", 11), command=self.report).pack(side=tk.LEFT, padx=10)
+        tk.Button(self.frame_btn, text="Skip [F]", width=12, font=("Arial", 11), command=self.mark_skip).pack(side=tk.LEFT, padx=5)
+        tk.Button(self.frame_btn, text="Add [J]", width=12, font=("Arial", 11), command=self.mark_add).pack(side=tk.LEFT, padx=5)
+        tk.Button(self.frame_btn, text="Back [Z]", width=12, font=("Arial", 11), command=self.go_back).pack(side=tk.LEFT, padx=5)
+        tk.Button(self.frame_btn, text="Quit [Q]", width=8, font=("Arial", 11), command=self.report).pack(side=tk.LEFT, padx=5)
 
     def press(self, k):
         if self.show_answer_mode:
             if k in [' ', 'f', 'j']: self.show_card()
+            elif k == 'z': self.go_back()
             return
         if k == 'f': self.mark_skip()
         elif k == 'j': self.mark_add()
+        elif k == 'z': self.go_back()
         elif k == 'q': self.report()
 
     def log(self, s, d):
         with open("vocab.csv", "a", newline="", encoding="utf-8") as f:
             csv.writer(f).writerow([self.words[self.idx], s, d])
 
+    def pop_last_log(self):
+        if not os.path.exists("vocab.csv"): return
+        try:
+            with open("vocab.csv", "r", encoding="utf-8") as f:
+                rows = list(csv.reader(f))
+            if len(rows) > 1:
+                rows.pop()
+                with open("vocab.csv", "w", newline="", encoding="utf-8") as f:
+                    csv.writer(f).writerows(rows)
+        except: pass
+
     def mark_skip(self):
+        self.history.append("skip")
         self.stats[0] += 1
         self.idx += 1
         self.show_card()
 
     def mark_add(self):
         self.show_answer_mode = True
+        self.history.append("add")
         self.stats[1] += 1
         d = get_macos_def(self.words[self.idx])
         self.lbl_def_title.pack(pady=(10, 0))
@@ -164,7 +182,19 @@ class App:
         self.log("Needs Study", d)
         self.idx += 1
         for w in self.frame_btn.winfo_children(): w.destroy()
-        tk.Button(self.frame_btn, text="Continue [Spacebar]", width=20, font=("Arial", 11), command=self.show_card).pack()
+        tk.Button(self.frame_btn, text="Continue [Spacebar]", width=18, font=("Arial", 11), command=self.show_card).pack(side=tk.LEFT, padx=5)
+        tk.Button(self.frame_btn, text="Back [Z]", width=12, font=("Arial", 11), command=self.go_back).pack(side=tk.LEFT, padx=5)
+
+    def go_back(self):
+        if not self.history: return
+        action = self.history.pop()
+        self.idx -= 1
+        if action == "skip":
+            self.stats[0] -= 1
+        elif action == "add":
+            self.stats[1] -= 1
+            self.pop_last_log()
+        self.show_card()
 
     def report(self):
         self.clear()
@@ -182,3 +212,4 @@ if __name__ == "__main__":
     root = tk.Tk()
     App(root)
     root.mainloop()
+
