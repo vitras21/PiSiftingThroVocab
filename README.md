@@ -18,3 +18,4 @@ A high speed vocabulary sifter built for macOS. Paste an entire book, and it ins
 - `J`: Add word to study list
 - `Spacebar`: Continue to next card after reviewing a definition
 - `Q`: Save current progress and exit safely to main menu
+- `Z`: Come back to a word
